@@ -34,7 +34,7 @@ internal static class AvifTransformProperties
         foreach (var t in transforms)
         {
             (int ma, int mb, int mc, int md) = t.IsMirror
-                ? (t.Value == 0 ? (-1, 0, 0, 1) : (1, 0, 0, -1))
+                ? (t.Value == 0 ? (1, 0, 0, -1) : (-1, 0, 0, 1))
                 : t.Value switch
                 {
                     1 => (0, 1, -1, 0), // 90 degrees anti-clockwise: right -> up

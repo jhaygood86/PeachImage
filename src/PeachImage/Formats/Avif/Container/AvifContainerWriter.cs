@@ -223,7 +223,7 @@ internal static class AvifContainerWriter
             properties.Add(BuildAv1Config(monoChrome: true, chroma444: false, alphaFrame.SeqLevelIdx, alphaFrame.BitDepth));
             properties.Add(BuildPixi(monoChrome: true, alphaFrame.BitDepth));
             properties.Add(AvifAuxCBox.Build());
-            alphaAssociations = [0x80 | 4, 5, 6];
+            alphaAssociations = [0x80 | 1, 0x80 | 4, 5, 6];
         }
 
         if (frame.ColorSignal is { } signal)
@@ -260,12 +260,12 @@ internal static class AvifContainerWriter
     /// <summary>The <c>irot</c>/<c>imir</c> sequence whose fold (see <see cref="AvifTransformProperties.ToOrientation"/>) is <paramref name="orientation"/>.</summary>
     private static (bool IsMirror, int Value)[] ToTransforms(ImageOrientation orientation) => orientation switch
     {
-        ImageOrientation.MirrorHorizontal => [(true, 0)],
+        ImageOrientation.MirrorHorizontal => [(true, 1)],
         ImageOrientation.Rotate180 => [(false, 2)],
-        ImageOrientation.MirrorVertical => [(true, 1)],
-        ImageOrientation.Transpose => [(false, 1), (true, 1)],
+        ImageOrientation.MirrorVertical => [(true, 0)],
+        ImageOrientation.Transpose => [(false, 1), (true, 0)],
         ImageOrientation.Rotate90 => [(false, 3)],
-        ImageOrientation.Transverse => [(false, 1), (true, 0)],
+        ImageOrientation.Transverse => [(false, 1), (true, 1)],
         ImageOrientation.Rotate270 => [(false, 1)],
         _ => [],
     };
@@ -279,7 +279,7 @@ internal static class AvifContainerWriter
         var references = new List<byte[]>();
         if (hasAlpha)
         {
-            references.Add(BuildReference("auxl", ColorItemId, AlphaItemId));
+            references.Add(BuildReference("auxl", AlphaItemId, ColorItemId));
         }
 
         if (hasExif)

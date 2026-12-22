@@ -14,6 +14,25 @@ namespace PeachImage.Tests.Formats.Avif.Unit.Container;
 public class AvifContainerWriterTests
 {
     [Fact]
+    public void AlphaItem_ReferencesColorAndSharesImageSize()
+    {
+        using var image = Image.Create(16, 16, PixelFormat.Rgba32);
+        image.GetPixelSpan()[3] = 64;
+        using var stream = new MemoryStream();
+        image.Save(stream, "avif", new AvifEncoderOptions { Lossless = true });
+        byte[] data = stream.ToArray();
+
+        var meta = AvifBoxReader.ReadBoxes(data, 0, data.Length, depth: 0).Single(box => box.FourCc == "meta");
+        var info = AvifMetaBoxParser.Parse(data, meta, depth: 1);
+        var reference = Assert.Single(info.References);
+
+        Assert.Equal("auxl", reference.ReferenceType);
+        Assert.Equal(2u, reference.FromItemId);
+        Assert.Equal(1u, Assert.Single(reference.ToItemIds));
+        Assert.Contains(info.Properties.ItemPropertyIndices[2], index => info.Properties.Properties[index - 1].FourCc == "ispe");
+    }
+
+    [Fact]
     public void Lossless_ColorItem_Av1Config_SignalsChroma444()
     {
         var config = EncodeAndParseColorAv1Config(CreateGradientImage(48, 32), new AvifEncoderOptions { Lossless = true });

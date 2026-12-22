@@ -5,6 +5,16 @@ namespace PeachImage.Tests.Formats.Avif.Unit;
 public class AvifDecoderTests
 {
     [Fact]
+    public void Identify_LegacyAlphaReference_IsStillAccepted()
+    {
+        byte[] file = AvifFixtureBuilder.BuildSingleItem(16, 16, includeAlpha: true, legacyAlphaReference: true);
+
+        var info = Image.Identify(new MemoryStream(file));
+
+        Assert.Equal(PixelFormat.Rgba32, info.PixelFormat);
+    }
+
+    [Fact]
     public void IsSupportedFileFormat_MajorBrandAvif_ReturnsTrue()
     {
         byte[] header = AvifFixtureBuilder.BuildSingleItem(4, 4)[..32];

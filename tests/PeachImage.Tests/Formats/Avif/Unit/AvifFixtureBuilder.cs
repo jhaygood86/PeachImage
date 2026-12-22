@@ -24,7 +24,8 @@ internal static class AvifFixtureBuilder
         string majorBrand = "avif",
         string[]? compatibleBrands = null,
         byte[]? iccProfile = null,
-        (string FourCc, byte Value)[]? transforms = null)
+        (string FourCc, byte Value)[]? transforms = null,
+        bool legacyAlphaReference = false)
     {
         var items = new List<(uint Id, byte[] Data)> { (1, DummyAv1Bytes(16)) };
 
@@ -55,7 +56,7 @@ internal static class AvifFixtureBuilder
             // The alpha item is itself an av01 image item, so it needs its own av1C association too
             // (index 2, shared with the color item) in addition to auxC (index 3).
             ipmaEntries.Add(IpmaEntry(2, 2, 3));
-            irefEntries.Add(IrefEntry("auxl", 1, 2));
+            irefEntries.Add(IrefEntry("auxl", legacyAlphaReference ? 1u : 2u, legacyAlphaReference ? 2u : 1u));
         }
 
         byte[] ftyp = Ftyp(majorBrand, compatibleBrands ?? ["avif", "mif1", "miaf"]);

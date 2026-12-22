@@ -80,9 +80,15 @@ internal static class AvifItemAssembler
         var color = ResolveImageItem(data, meta, primaryItemId, isColor: true);
 
         AvifResolvedImageItem? alpha = null;
+        uint? standardAlphaItemId = null;
         foreach (var reference in meta.References)
         {
-            if (reference.ReferenceType == "auxl" && reference.FromItemId == primaryItemId && reference.ToItemIds.Count > 0)
+            if (reference.ReferenceType != "auxl")
+            {
+                continue;
+            }
+
+            if (reference.FromItemId == primaryItemId && reference.ToItemIds.Count > 0)
             {
                 uint alphaItemId = reference.ToItemIds[0];
                 if (!IsAlphaAuxiliary(data, meta, alphaItemId))
@@ -93,6 +99,17 @@ internal static class AvifItemAssembler
                 alpha = ResolveImageItem(data, meta, alphaItemId, isColor: false);
                 break;
             }
+
+            if (standardAlphaItemId is null && reference.ToItemIds.Contains(primaryItemId)
+                && IsAlphaAuxiliary(data, meta, reference.FromItemId))
+            {
+                standardAlphaItemId = reference.FromItemId;
+            }
+        }
+
+        if (alpha is null && standardAlphaItemId is { } standardAlphaId)
+        {
+            alpha = ResolveImageItem(data, meta, standardAlphaId, isColor: false);
         }
 
         if (color.Width <= 0 || color.Height <= 0
